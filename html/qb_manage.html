@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/bootstrap/dist/css/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-database-compat.js"></script>
+    <title>GenSnap</title>
+  </head>
+  <body>
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="sidebar__brand">
+        <div class="brand__mark" aria-hidden="true">
+          <img src="./assets/logo.svg" alt="Logo" width="50%" height="50%" />
+        </div>
+        <div class="brand__text">
+          <span class="brand__title">GenSnap</span>
+          <span class="brand__subtitle">Generate Forms on Demand</span>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Primary">
+        <a class="nav__item" href="upload.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Upload form</span>
+        </a>
+        <a class="nav__item" href="generate.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Generate report</span>
+        </a>
+        <a
+          class="nav__item is-active"
+          href="qb_manage.html"
+          aria-current="page"
+        >
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Manage question banks</span>
+        </a>
+        <a class="nav__item" href="profile.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Profile</span>
+        </a>
+      </nav>
+
+      <footer class="sidebar__footer">
+        <div class="user">
+          <div class="user__avatar" aria-hidden="true"></div>
+          <div class="user__meta">
+            <span class="user__name">Loading...</span>
+            <span class="user__role">Trainer</span>
+          </div>
+          <div class="user__logout">
+            <button class="logout-btn" onclick="logout()">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </aside>
+
+    <article class="qn_bank">
+      <div class="body">
+        <header>
+          <span>Manage Question Banks</span>
+          <button class="btn btn-success" onclick="openModal('createModal')">
+            <i class="fa-solid fa-plus"></i> Create New Bank
+          </button>
+        </header>
+
+        <article class="main">
+          <div class="search-section">
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search question banks..."
+            />
+            <select id="categoryFilter" class="filter-select">
+              <option value="">All Categories</option>
+              <option value="technical">Technical Training</option>
+              <option value="soft-skills">Soft Skills</option>
+              <option value="feedback">Feedback Forms</option>
+              <option value="evaluation">Course Evaluation</option>
+            </select>
+          </div>
+
+          <div class="banks-grid" id="banksGrid">
+            <!-- Question banks will be loaded here dynamically -->
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon">
+                <i class="fa-solid fa-inbox"></i>
+              </div>
+              <h3>No Question Banks Yet</h3>
+              <p>Create your first question bank to get started</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Create/Edit Bank Modal -->
+      <div class="modal" id="createModal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">
+              Create New Question Bank
+            </h3>
+            <button class="close-btn" onclick="closeModal('createModal')">
+              <i class="fa-solid fa-times"></i>
+            </button>
+          </div>
+
+          <form id="bankForm">
+            <div class="form-group">
+              <label for="bankName" class="form-label">Bank Name</label>
+              <input
+                type="text"
+                id="bankName"
+                class="form-control"
+                placeholder="Enter question bank name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="bankCategory" class="form-label">Category</label>
+              <select id="bankCategory" class="form-control" required>
+                <option value="">Select category</option>
+                <option value="technical">Technical Training</option>
+                <option value="soft-skills">Soft Skills</option>
+                <option value="feedback">Feedback Forms</option>
+                <option value="evaluation">Course Evaluation</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bankDescription" class="form-label"
+                >Description</label
+              >
+              <textarea
+                id="bankDescription"
+                class="form-control"
+                rows="3"
+                placeholder="Enter bank description"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Questions</label>
+              <div id="questionsList"></div>
+              <button
+                type="button"
+                class="add-question-btn"
+                onclick="addQuestion()"
+              >
+                <i class="fa-solid fa-plus"></i> Add New Question
+              </button>
+            </div>
+
+            <div class="modal-actions">
+              <button
+                type="button"
+                class="btn btn-outline"
+                onclick="closeModal('createModal')"
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn btn-success" id="submitButton">
+                Create Bank
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- View Bank Modal -->
+      <div class="modal" id="viewModal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">View Question Bank</h3>
+            <button class="close-btn" onclick="closeModal('viewModal')">
+              <i class="fa-solid fa-times"></i>
+            </button>
+          </div>
+
+          <div id="viewBankContent">
+            <!-- Bank details will be loaded here -->
+          </div>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="btn btn-outline"
+              onclick="closeModal('viewModal')"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              class="btn btn-success"
+              onclick="editCurrentBank()"
+            >
+              Edit Bank
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <script src="../script/auth.js"></script>
+    <script src="../script/qb_manage.js"></script>
+  </body>
+</html>

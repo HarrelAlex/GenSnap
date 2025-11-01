@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Styles -->
+    <link
+      rel="stylesheet"
+      href="../node_modules/bootstrap/dist/css/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+    />
+    <!-- Doc Create -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-database-compat.js"></script>
+    <title>GenSnap</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  </head>
+  <body>
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="sidebar__brand">
+        <div class="brand__mark" aria-hidden="true">
+          <img src="./assets/logo.svg" alt="Logo" width="50%" height="50%" />
+        </div>
+        <div class="brand__text">
+          <span class="brand__title">GenSnap</span>
+          <span class="brand__subtitle">Generate Forms on Demand</span>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Primary">
+        <a class="nav__item" href="upload.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Upload form</span>
+        </a>
+        <a class="nav__item is-active" href="generate.html" aria-current="page">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Generate report</span>
+        </a>
+        <a class="nav__item" href="qb_manage.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Manage question banks</span>
+        </a>
+        <a class="nav__item" href="profile.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Profile</span>
+        </a>
+      </nav>
+
+      <footer class="sidebar__footer">
+        <div class="user">
+          <div class="user__avatar" aria-hidden="true"></div>
+          <div class="user__meta">
+            <span class="user__name">Loading...</span>
+            <span class="user__role">Trainer</span>
+          </div>
+          <div class="user__logout">
+            <button class="logout-btn" onclick="logout()">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </aside>
+    <div class="body">
+      <header>
+        <span id="form-name">Select a form to generate report</span>
+      </header>
+
+      <article class="main">
+        <!-- Selection Panel -->
+        <div class="selection-panel">
+          <div class="form-group">
+            <label for="formSelect" class="form-label">Select Form</label>
+            <select id="formSelect" class="form-select">
+              <option value="">-- Select a form --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="trainerSelect" class="form-label">Select Trainer</label>
+            <select id="trainerSelect" class="form-select" disabled>
+              <option value="">-- Select a trainer --</option>
+            </select>
+            <div id="trainerInputContainer" class="trainer-input-container">
+              <label for="trainerInput" class="form-label"
+                >Enter Trainer Name</label
+              >
+              <input
+                type="text"
+                id="trainerInput"
+                class="form-control"
+                placeholder="Enter trainer name"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="questionBankSelect" class="form-label"
+              >Select Question Bank</label
+            >
+            <select id="questionBankSelect" class="form-select" disabled>
+              <option value="">-- Select a question bank --</option>
+            </select>
+          </div>
+
+          <button
+            id="generateReportBtn"
+            class="generate-btn btn-success"
+            disabled
+          >
+            Generate Report
+          </button>
+        </div>
+
+        <!-- Report Content (initially hidden) -->
+        <div id="reportContent" class="report-section hidden">
+          <div class="stats-container">
+            <div class="card">
+              <div class="card-inner">
+                <div class="icon-container">
+                  <i class="fa-solid fa-award"></i>
+                </div>
+                <div class="text-content">
+                  <p class="label">Batch Name</p>
+                  <p class="value" id="batchName">-</p>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-inner">
+                <div class="icon-container">
+                  <i class="fa-solid fa-people-group"></i>
+                </div>
+                <div class="text-content">
+                  <p class="label">Total Trainees</p>
+                  <p class="value" id="totalTrainees">-</p>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-inner">
+                <div class="icon-container">
+                  <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <div class="text-content">
+                  <p class="label">Trainer Name</p>
+                  <p class="value" id="trainerName">-</p>
+                </div>
+              </div>
+            </div>
+            <div class="card highlight">
+              <div class="card-inner">
+                <div class="icon-container">
+                  <i class="fa-solid fa-star"></i>
+                </div>
+                <div class="text-content">
+                  <p class="label">Overall Program Rating (of 5)</p>
+                  <p class="value" id="overallRating">-</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="seperator">
+            <h3>Overall Ratings Distribution</h3>
+          </div>
+
+          <div class="distribution" id="ratingsDistribution">
+            <!-- Will be populated dynamically -->
+          </div>
+
+          <div class="seperator">
+            <h3>Comments Section</h3>
+          </div>
+
+          <section
+            class="comments-card"
+            role="region"
+            aria-labelledby="comments-positive-title"
+          >
+            <header class="card-header">
+              <h3 id="comments-positive-title" class="card-title">
+                <span class="card-title-text"
+                  >What went well / things you most liked about the
+                  program</span
+                >
+                <button class="summarize-btn" id="summarizePositiveBtn">
+                  <i class="fas fa-robot"></i> Summarize with AI
+                </button>
+              </h3>
+            </header>
+            <div class="card-body">
+              <ul class="comments-list" id="positiveComments" role="list">
+                <!-- Will be populated dynamically -->
+              </ul>
+            </div>
+          </section>
+
+          <section
+            class="comments-card"
+            role="region"
+            aria-labelledby="comments-negative-title"
+          >
+            <header class="card-header">
+              <h3 id="comments-negative-title" class="card-title">
+                <span class="card-title-text"
+                  >What needs improvement / things you less liked about the
+                  program</span
+                >
+                <button class="summarize-btn" id="summarizeNegativeBtn">
+                  <i class="fas fa-robot"></i> Summarize with AI
+                </button>
+              </h3>
+            </header>
+            <div class="card-body">
+              <ul class="comments-list" id="negativeComments" role="list">
+                <!-- Will be populated dynamically -->
+              </ul>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <div class="download">
+        <button class="btn" id="downloadPdfBtn">Download PDF</button>
+      </div>
+    </div>
+    <script src="../script/auth.js"></script>
+    <script src="../script/generate.js"></script>
+  </body>
+</html>

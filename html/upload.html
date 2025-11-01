@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/bootstrap/dist/css/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-database-compat.js"></script>
+    <title>GenSnap</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  </head>
+  <body>
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="sidebar__brand">
+        <div class="brand__mark" aria-hidden="true">
+          <img src="./assets/logo.svg" alt="Logo" width="50%" height="50%" />
+        </div>
+        <div class="brand__text">
+          <span class="brand__title">GenSnap</span>
+          <span class="brand__subtitle">Generate Forms on Demand</span>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Primary">
+        <a class="nav__item is-active" href="upload.html" aria-current="page">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Upload form</span>
+        </a>
+        <a class="nav__item" href="generate.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Generate report</span>
+        </a>
+        <a class="nav__item" href="qb_manage.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Manage question banks</span>
+        </a>
+        <a class="nav__item" href="profile.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Profile</span>
+        </a>
+      </nav>
+
+      <footer class="sidebar__footer">
+        <div class="user">
+          <div class="user__avatar" aria-hidden="true"></div>
+          <div class="user__meta">
+            <span class="user__name">Loading...</span>
+            <span class="user__role">Trainer</span>
+          </div>
+          <div class="user__logout">
+            <button class="logout-btn" onclick="logout()">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </aside>
+
+    <div class="body">
+      <header>Upload Excel Form Data</header>
+
+      <article class="main">
+        <section class="upload-section">
+          <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <div class="upload-text">Drag and drop your Excel file here</div>
+            <div class="upload-subtext">or click to browse files</div>
+            <input
+              type="file"
+              id="fileInput"
+              accept=".xlsx,.xls"
+              style="display: none"
+            />
+            <button
+              type="button"
+              class="btn btn-success"
+              onclick="document.getElementById('fileInput').click()"
+            >
+              <i class="fa-solid fa-plus"></i> Choose File
+            </button>
+          </div>
+
+          <div class="file-info" id="fileInfo">
+            <div class="file-name" id="fileName">No file selected</div>
+            <div class="file-size" id="fileSize"></div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <form id="uploadForm">
+            <div class="form-group">
+              <label for="formTitle" class="form-label">Form Title :</label>
+              <input
+                type="text"
+                id="formTitle"
+                class="form-control"
+                placeholder="Enter form title"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="batchName" class="form-label">Batch Name :</label>
+              <input
+                type="text"
+                id="batchName"
+                class="form-control"
+                placeholder="Enter batch name"
+                required
+              />
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="cancelBtn">
+                Cancel
+              </button>
+              <button type="submit" class="btn btn-success" id="uploadBtn">
+                <i class="fa-solid fa-upload"></i> Upload & Process
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="recent-uploads">
+          <h3 class="section-title">Recent Uploads</h3>
+          <ul class="upload-list" id="recentUploadsList">
+            <!-- Will be populated dynamically -->
+          </ul>
+        </section>
+      </article>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="del-modal-backdrop" id="deleteModal">
+      <div class="del-modal">
+        <div class="modal-header">
+          <h3 class="modal-title">Confirm Delete</h3>
+        </div>
+        <div class="modal-body">
+          <p>
+            Are you sure you want to delete this upload? This action cannot be
+            undone.
+          </p>
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn modal-btn-cancel" id="cancelDeleteBtn">
+            Cancel
+          </button>
+          <button class="modal-btn modal-btn-delete" id="confirmDeleteBtn">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../script/auth.js"></script>
+    <script src="../script/upload.js"></script>
+  </body>
+</html>

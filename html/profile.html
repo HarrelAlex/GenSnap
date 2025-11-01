@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/bootstrap/dist/css/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-database-compat.js"></script>
+    <title>
+      <img src="./assets/logo.svg" alt="Logo" width="50%" height="50%" />GenSnap
+      - Profile
+    </title>
+  </head>
+  <body>
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="sidebar__brand">
+        <div class="brand__mark" aria-hidden="true">
+          <img src="./assets/logo.svg" alt="Logo" width="50%" height="50%" />
+        </div>
+        <div class="brand__text">
+          <span class="brand__title">GenSnap</span>
+          <span class="brand__subtitle">Generate Forms on Demand</span>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Primary">
+        <a class="nav__item" href="upload.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Upload form</span>
+        </a>
+        <a class="nav__item" href="generate.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Generate report</span>
+        </a>
+        <a class="nav__item" href="qb_manage.html" aria-current="false">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Manage question banks</span>
+        </a>
+        <a class="nav__item is-active" href="profile.html" aria-current="page">
+          <span class="nav__dot" aria-hidden="true"></span>
+          <span class="nav__label">Profile</span>
+        </a>
+      </nav>
+
+      <footer class="sidebar__footer">
+        <div class="user">
+          <div class="user__avatar" aria-hidden="true" id="sidebarAvatar"></div>
+          <div class="user__meta">
+            <span class="user__name" id="sidebarName">Loading...</span>
+            <span class="user__role" id="sidebarRole">Trainer</span>
+          </div>
+          <div class="user__logout">
+            <button class="logout-btn" onclick="logout()">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </aside>
+
+    <div class="body">
+      <header>User Profile</header>
+
+      <article class="main">
+        <div class="profile-container">
+          <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar"></div>
+            <h1 id="profileName">Loading...</h1>
+            <p id="profileRole">Trainer</p>
+          </div>
+
+          <div class="profile-card">
+            <div class="profile-section">
+              <h3>Personal Information</h3>
+              <div class="profile-info">
+                <div class="info-item">
+                  <div class="info-label">Full Name</div>
+                  <div class="info-value" id="infoName"></div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Email</div>
+                  <div class="info-value" id="infoEmail"></div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Role</div>
+                  <div class="info-value" id="infoRole">Trainer</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Member Since</div>
+                  <div class="info-value" id="infoJoinDate">...</div>
+                </div>
+              </div>
+              <button class="edit-btn" onclick="enableEdit()">
+                Edit Profile
+              </button>
+            </div>
+
+            <div class="profile-section hidden" id="editSection">
+              <h3>Edit Profile</h3>
+              <form id="profileForm">
+                <div class="form-group">
+                  <label for="editName" class="form-label">Full Name</label>
+                  <input
+                    type="text"
+                    id="editName"
+                    class="form-control"
+                    placeholder="Enter your full name"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="editEmail" class="form-label">Email</label>
+                  <input
+                    type="email"
+                    id="editEmail"
+                    class="form-control"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="editRole" class="form-label">Role</label>
+                  <select id="editRole" class="form-control" required>
+                    <option value="trainer">Trainer</option>
+                    <option value="admin">Admin</option>
+                    <option value="manager">Manager</option>
+                    <option value="analyst">Data Analyst</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    onclick="cancelEdit()"
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" class="btn btn-primary">
+                    Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="profile-section">
+              <h3>Account Statistics</h3>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-value" id="statForms">0</div>
+                  <div class="stat-label">Forms Uploaded</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="statReports">0</div>
+                  <div class="stat-label">Reports Generated</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="statQuestionBanks">0</div>
+                  <div class="stat-label">Question Banks</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <h3>Account Actions</h3>
+              <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <script>
+      // Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyD98rXhXnEEdKCFrEHOX1icaBXe_lBsjMs",
+
+        authDomain: "js-usecase.firebaseapp.com",
+
+        databaseURL:
+          "https://js-usecase-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+        projectId: "js-usecase",
+
+        storageBucket: "js-usecase.firebasestorage.app",
+
+        messagingSenderId: "56400589906",
+
+        appId: "1:56400589906:web:b625927827d9671023db8b",
+
+        measurementId: "G-B7WZ13VBRK",
+      };
+
+      // Initialize Firebase
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+      const database = firebase.database();
+
+      // Check authentication state - this will automatically detect if user is logged in
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          // User is signed in
+          currentUser = user;
+          console.log("User is logged in:", user.email);
+          loadUserProfile(user);
+          loadUserStats(user.uid);
+
+          // Update UI with user info if needed
+          const userAvatar = document.querySelector(".user__avatar");
+          const userName = document.querySelector(".user__name");
+
+          if (userAvatar) {
+            userAvatar.textContent = user.displayName
+              ? user.displayName.charAt(0)
+              : user.email.charAt(0);
+          }
+
+          if (userName) {
+            userName.textContent = user.displayName || user.email;
+          }
+        } else {
+          // User is signed out, redirect to login
+          console.log("User is not logged in, redirecting to login...");
+          window.location.href = "index.html";
+        }
+      });
+
+      // Load user profile
+      function loadUserProfile(user) {
+        // Update profile information
+        document.getElementById("profileName").textContent =
+          user.displayName || "User";
+        document.getElementById("sidebarName").textContent =
+          user.displayName || "User";
+        document.getElementById("infoName").textContent =
+          user.displayName || "Not set";
+        document.getElementById("infoEmail").textContent = user.email;
+
+        // Set avatar initial
+        const avatarInitial = user.displayName
+          ? user.displayName.charAt(0)
+          : user.email.charAt(0);
+        document.getElementById("profileAvatar").textContent = avatarInitial;
+        document.getElementById("sidebarAvatar").textContent = avatarInitial;
+
+        // Set join date (approximate from creation timestamp)
+        const joinDate = new Date(user.metadata.creationTime);
+        document.getElementById("infoJoinDate").textContent =
+          joinDate.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+          });
+
+        // Load additional user data from database if available
+        const userRef = database.ref("users/" + user.uid + "/profile");
+        userRef.once("value").then((snapshot) => {
+          if (snapshot.exists()) {
+            const userData = snapshot.val();
+            document.getElementById("infoRole").textContent =
+              userData.role || "Trainer";
+            document.getElementById("sidebarRole").textContent =
+              userData.role || "Trainer";
+            document.getElementById("profileRole").textContent =
+              userData.role || "Trainer";
+          }
+        });
+      }
+
+      // Load user statistics
+      function loadUserStats(userId) {
+        // Load forms count
+        const formsRef = database.ref("users/" + userId + "/uploads");
+        formsRef.once("value").then((snapshot) => {
+          const formsCount = snapshot.exists()
+            ? Object.keys(snapshot.val()).length
+            : 0;
+          document.getElementById("statForms").textContent = formsCount;
+        });
+
+        // Load question banks count
+        const qbRef = database.ref("questionBanks/" + userId);
+        qbRef.once("value").then((snapshot) => {
+          const qbCount = snapshot.exists()
+            ? Object.keys(snapshot.val()).length
+            : 0;
+          document.getElementById("statQuestionBanks").textContent = qbCount;
+        });
+
+        // For reports count, we might need to track this separately
+        // For now, we'll set it to 0 or implement tracking later
+        document.getElementById("statReports").textContent = "0";
+      }
+
+      // Enable edit mode
+      function enableEdit() {
+        const user = auth.currentUser;
+
+        // Populate edit form with current values
+        document.getElementById("editName").value = user.displayName || "";
+        document.getElementById("editEmail").value = user.email;
+
+        // Get current role from database
+        const userRef = database.ref("users/" + user.uid + "/profile");
+        userRef.once("value").then((snapshot) => {
+          if (snapshot.exists()) {
+            const userData = snapshot.val();
+            document.getElementById("editRole").value =
+              userData.role || "trainer";
+          }
+        });
+
+        // Show edit section, hide view section
+        document
+          .querySelector(".profile-section:not(#editSection)")
+          .classList.add("hidden");
+        document.getElementById("editSection").classList.remove("hidden");
+      }
+
+      // Cancel edit
+      function cancelEdit() {
+        document.getElementById("editSection").classList.add("hidden");
+        document
+          .querySelector(".profile-section:not(#editSection)")
+          .classList.remove("hidden");
+      }
+
+      // Handle form submission
+      document
+        .getElementById("profileForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const user = auth.currentUser;
+          const newName = document.getElementById("editName").value;
+          const newEmail = document.getElementById("editEmail").value;
+          const newRole = document.getElementById("editRole").value;
+
+          // Update profile in Firebase
+          const updates = {};
+          updates["/users/" + user.uid + "/profile/role"] = newRole;
+
+          // Update user profile
+          user
+            .updateProfile({
+              displayName: newName,
+            })
+            .then(() => {
+              // Update email if changed
+              if (newEmail !== user.email) {
+                return user.updateEmail(newEmail);
+              }
+            })
+            .then(() => {
+              // Update database
+              return database.ref().update(updates);
+            })
+            .then(() => {
+              // Reload profile
+              loadUserProfile(user);
+              cancelEdit();
+              alert("Profile updated successfully!");
+            })
+            .catch((error) => {
+              console.error("Error updating profile:", error);
+              alert("Error updating profile: " + error.message);
+            });
+        });
+
+      // Logout function
+      function logout() {
+        auth
+          .signOut()
+          .then(() => {
+            window.location.href = "index.html";
+          })
+          .catch((error) => {
+            console.error("Logout error:", error);
+            alert("Error logging out: " + error.message);
+          });
+      }
+    </script>
+  </body>
+</html>

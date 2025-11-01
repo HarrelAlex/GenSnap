@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="../node_modules/bootstrap/dist/css/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.2.1/firebase-auth-compat.js"></script>
+    <style>
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        33% {
+          transform: translate(30px, -30px) rotate(120deg);
+        }
+        66% {
+          transform: translate(-20px, 20px) rotate(240deg);
+        }
+      }
+    </style>
+    <title>Login - GenSnap</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  </head>
+  <body>
+    <div class="floating-shapes">
+      <div class="shape"></div>
+      <div class="shape"></div>
+      <div class="shape"></div>
+    </div>
+
+    <div class="auth-container">
+      <div class="auth-brand">
+        <div class="brand-content">
+          <div class="brand-logo">
+            <img src="./assets/logo.svg" alt="Logo" width="50%" height="50%" />
+          </div>
+          <h1 class="brand-title">GenSnap</h1>
+        </div>
+      </div>
+
+      <div class="auth-forms">
+        <!-- Login Form -->
+        <div class="form-container active" id="loginForm">
+          <div class="form-header">
+            <h2 class="form-title">Welcome Back</h2>
+          </div>
+
+          <div class="success-message" id="loginSuccess">
+            <i class="fa-solid fa-check-circle"></i>
+            <span id="loginSuccessText">Login successful! Redirecting...</span>
+          </div>
+
+          <div class="error-message" id="loginError">
+            <i class="fa-solid fa-exclamation-circle"></i>
+            <span id="loginErrorText"
+              >Invalid credentials. Please try again.</span
+            >
+          </div>
+
+          <div class="form-divider">
+            <span>Login with email</span>
+          </div>
+
+          <form id="loginFormElement">
+            <div class="form-group">
+              <label for="loginEmail" class="form-label">Email Address</label>
+              <input
+                type="email"
+                id="loginEmail"
+                class="form-input"
+                placeholder="Enter your email"
+                required
+              />
+              <i class="fa-solid fa-envelope input-icon"></i>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword" class="form-label">Password</label>
+              <input
+                type="password"
+                id="loginPassword"
+                class="form-input"
+                placeholder="Enter your password"
+                required
+              />
+              <i class="fa-solid fa-lock input-icon"></i>
+            </div>
+
+            <div class="forgot-password">
+              <a href="#" onclick="showForm('forgotForm')"
+                >Forgot your password?</a
+              >
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="loginButton">
+              <span id="loginButtonText">Sign In</span>
+              <div
+                id="loginSpinner"
+                class="spinner-border spinner-border-sm ms-2 d-none"
+                role="status"
+              >
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </button>
+          </form>
+
+          <div class="form-switch">
+            Don't have an account?
+            <a href="#" onclick="showForm('registerForm')">Create account</a>
+          </div>
+        </div>
+
+        <!-- Register Form -->
+        <div class="form-container" id="registerForm">
+          <div class="form-header">
+            <h2 class="form-title">Create Account</h2>
+            <p class="form-subtitle">Join GenSnap today</p>
+          </div>
+
+          <div class="success-message" id="registerSuccess">
+            <i class="fa-solid fa-check-circle"></i>
+            <span id="registerSuccessText"
+              >Account created successfully! Please check your email to verify
+              your account.</span
+            >
+          </div>
+
+          <div class="error-message" id="registerError">
+            <i class="fa-solid fa-exclamation-circle"></i>
+            <span id="registerErrorText"
+              >Registration failed. Please try again.</span
+            >
+          </div>
+
+          <div class="form-divider">
+            <span>Register with email</span>
+          </div>
+
+          <form id="registerFormElement">
+            <div class="form-group">
+              <label for="registerName" class="form-label">Full Name</label>
+              <input
+                type="text"
+                id="registerName"
+                class="form-input"
+                placeholder="Enter your full name"
+                required
+              />
+              <i class="fa-solid fa-user input-icon"></i>
+            </div>
+
+            <div class="form-group">
+              <label for="registerEmail" class="form-label"
+                >Email Address</label
+              >
+              <input
+                type="email"
+                id="registerEmail"
+                class="form-input"
+                placeholder="Enter your email"
+                required
+              />
+              <i class="fa-solid fa-envelope input-icon"></i>
+            </div>
+
+            <div class="form-group">
+              <label for="registerPassword" class="form-label">Password</label>
+              <input
+                type="password"
+                id="registerPassword"
+                class="form-input"
+                placeholder="Create a password"
+                required
+                minlength="6"
+              />
+              <i class="fa-solid fa-lock input-icon"></i>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword" class="form-label"
+                >Confirm Password</label
+              >
+              <input
+                type="password"
+                id="confirmPassword"
+                class="form-input"
+                placeholder="Confirm your password"
+                required
+              />
+              <i class="fa-solid fa-lock input-icon"></i>
+            </div>
+
+            <div class="checkbox-group">
+              <div
+                class="checkbox"
+                id="termsCheckbox"
+                onclick="toggleCheckbox('termsCheckbox')"
+              ></div>
+              <label
+                class="checkbox-label"
+                onclick="toggleCheckbox('termsCheckbox')"
+              >
+                I agree to the
+                <a href="#" style="color: #10b981">Terms of Service</a> and
+                <a href="#" style="color: #10b981">Privacy Policy</a>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="registerButton">
+              <span id="registerButtonText">Create Account</span>
+              <div
+                id="registerSpinner"
+                class="spinner-border spinner-border-sm ms-2 d-none"
+                role="status"
+              >
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </button>
+          </form>
+
+          <div class="form-switch">
+            Already have an account?
+            <a href="#" onclick="showForm('loginForm')">Sign in</a>
+          </div>
+        </div>
+
+        <!-- Forgot Password Form -->
+        <div class="form-container" id="forgotForm">
+          <div class="form-header">
+            <h2 class="form-title">Reset Password</h2>
+            <p class="form-subtitle">
+              Enter your email to receive reset instructions
+            </p>
+          </div>
+
+          <div class="success-message" id="forgotSuccess">
+            <i class="fa-solid fa-check-circle"></i>
+            <span id="forgotSuccessText"
+              >Password reset instructions sent to your email!</span
+            >
+          </div>
+
+          <div class="error-message" id="forgotError">
+            <i class="fa-solid fa-exclamation-circle"></i>
+            <span id="forgotErrorText"
+              >Email not found. Please check and try again.</span
+            >
+          </div>
+
+          <form id="forgotFormElement">
+            <div class="form-group">
+              <label for="forgotEmail" class="form-label">Email Address</label>
+              <input
+                type="email"
+                id="forgotEmail"
+                class="form-input"
+                placeholder="Enter your email"
+                required
+              />
+              <i class="fa-solid fa-envelope input-icon"></i>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="forgotButton">
+              <span id="forgotButtonText">Send Reset Link</span>
+              <div
+                id="forgotSpinner"
+                class="spinner-border spinner-border-sm ms-2 d-none"
+                role="status"
+              >
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="showForm('loginForm')"
+              style="margin-top: 1rem"
+            >
+              Back to Login
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="../script/login.js"></script>
+  </body>
+</html>
